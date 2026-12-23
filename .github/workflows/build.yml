@@ -18,7 +18,7 @@ jobs:
       matrix:
         os: [ubuntu-latest, macos-15-intel, windows-2022]
     env:
-      CIBW_BUILD: cp310-* cp311-* cp312-* cp313-* cp314-*
+      CIBW_BUILD: cp312-* cp313-* cp314-*
       CIBW_ARCHS_WINDOWS: AMD64
       CIBW_ENVIRONMENT_WINDOWS: >
         CMAKE_GENERATOR='Visual Studio 17 2022'
@@ -52,7 +52,7 @@ jobs:
         with:
           name: cibw-wheels-${{ matrix.os }}
           path: wheelhouse
-      - run: python -m pip install wheelhouse/*cp313-cp313*.whl
+      - run: python -m pip install wheelhouse/*cp312-abi3*.whl
         shell: bash
       - run: python -m pip install pytest
       - uses: actions/checkout@v7

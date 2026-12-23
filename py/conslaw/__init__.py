@@ -1,7 +1,14 @@
 from ._pyconslaw import ConservationLaw
 
+# nanobind constructs a ConservationLaw in __new__, which gets the arguments of the
+# constructor call. The classes below therefore insert the name of the equation in
+# __new__ and in __init__ (which only checks the arguments).
+
 
 class Burgers(ConservationLaw):
+    def __new__(cls, gfu, tentslab, **kwargs):
+        return ConservationLaw.__new__(cls, gfu, tentslab, "burgers", **kwargs)
+
     def __init__(self, gfu, tentslab, **kwargs):
         """
         INPUTS:
@@ -16,6 +23,9 @@ class Burgers(ConservationLaw):
 
 
 class Euler(ConservationLaw):
+    def __new__(cls, gfu, tentslab, **kwargs):
+        return ConservationLaw.__new__(cls, gfu, tentslab, "euler", **kwargs)
+
     def __init__(self, gfu, tentslab, **kwargs):
         """
         INPUTS:
@@ -30,6 +40,9 @@ class Euler(ConservationLaw):
 
 
 class Wave(ConservationLaw):
+    def __new__(cls, gfu, tentslab, **kwargs):
+        return ConservationLaw.__new__(cls, gfu, tentslab, "wave", **kwargs)
+
     def __init__(self, gfu, tentslab, **kwargs):
         """
         INPUTS:
@@ -45,6 +58,9 @@ class Wave(ConservationLaw):
 
 
 class Advection(ConservationLaw):
+    def __new__(cls, gfu, tentslab, **kwargs):
+        return ConservationLaw.__new__(cls, gfu, tentslab, "advection", **kwargs)
+
     def __init__(self, gfu, tentslab, **kwargs):
         """
         INPUTS:
@@ -60,6 +76,9 @@ class Advection(ConservationLaw):
 
 
 class Maxwell(ConservationLaw):
+    def __new__(cls, gfu, tentslab, **kwargs):
+        return ConservationLaw.__new__(cls, gfu, tentslab, "maxwell", **kwargs)
+
     def __init__(self, gfu, tentslab, **kwargs):
         """
         INPUTS:

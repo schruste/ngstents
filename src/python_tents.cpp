@@ -4,13 +4,13 @@
 typedef CoefficientFunction CF;
 
 // python export of tent mesh
-auto ExportTimeSlab(py::module &m)
+auto ExportTimeSlab(py::module_ &m)
 {
   auto pyname = "TentSlab";
   auto pydocu = "Tent pitched slab in D + 1 time dimensions";
-  py::class_<TentPitchedSlab, shared_ptr<TentPitchedSlab>>
+  py::class_<TentPitchedSlab>
     (m, pyname, pydocu)
-    .def(py::init([](shared_ptr<MeshAccess> ma, string method_name, int heapsize)
+    .def(py::new_([](shared_ptr<MeshAccess> ma, string method_name, int heapsize)
 		  {
 		    ngstents::PitchingMethod method = [method_name]{
 		      if(method_name == "edge") return ngstents::EEdgeGrad;
@@ -21,14 +21,14 @@ auto ExportTimeSlab(py::module &m)
 			  return ngstents::EEdgeGrad;
 			}
 		    }();
-		    auto tps = TentPitchedSlab(ma,  heapsize);
-		    tps.SetPitchingMethod(method);
+		    auto tps = make_shared<TentPitchedSlab>(ma, heapsize);
+		    tps->SetPitchingMethod(method);
 		    return tps;
 		  }),
 	 py::arg("mesh"), py::arg("method") = "edge", py::arg("heapsize") = 1000000
 	 )
-    .def_readonly("mesh", &TentPitchedSlab::ma)
-    .def_property_readonly("gradphi",[](shared_ptr<TentPitchedSlab> self) -> shared_ptr<CF>
+    .def_ro("mesh", &TentPitchedSlab::ma)
+    .def_prop_ro("gradphi",[](shared_ptr<TentPitchedSlab> self) -> shared_ptr<CF>
 			   {
 			     return self->cfgradphi;
 			   })
@@ -78,7 +78,7 @@ auto ExportTimeSlab(py::module &m)
     .def("GetNLayers", &TentPitchedSlab::GetNLayers)
     .def("GetSlabHeight", &TentPitchedSlab::GetSlabHeight)
     .def("MaxSlope", &TentPitchedSlab::MaxSlope)
-    .def("GetTent", &TentPitchedSlab::GetTent, pybind11::return_value_policy::reference_internal)
+    .def("GetTent", &TentPitchedSlab::GetTent, py::rv_policy::reference_internal)
     ////////////////////////////
     // visualization functions
     ////////////////////////////
@@ -114,25 +114,26 @@ auto ExportTimeSlab(py::module &m)
 }
 
 
-void ExportTents(py::module & m) {
+void ExportTents(py::module_ & m) {
 
-  py::class_<Tent, shared_ptr<Tent>>(m, "Tent", "Tent structure")
-    .def_readonly("vertex", &Tent::vertex)
-    .def_readonly("ttop", &Tent::ttop)
-    .def_readonly("tbot", &Tent::tbot)
-    .def_readonly("nbv", &Tent::nbv)
-    .def_readonly("nbtime", &Tent::nbtime)
-    .def_readonly("els", &Tent::els)
-    .def_readonly("level", &Tent::level)
-    .def_readonly("internal_facets", &Tent::internal_facets)
+  py::class_<Tent>(m, "Tent", "Tent structure")
+    .def_ro("vertex", &Tent::vertex)
+    .def_ro("ttop", &Tent::ttop)
+    .def_ro("tbot", &Tent::tbot)
+    .def_ro("nbv", &Tent::nbv)
+    .def_ro("nbtime", &Tent::nbtime)
+    .def_ro("els", &Tent::els)
+    .def_ro("level", &Tent::level)
+    .def_ro("internal_facets", &Tent::internal_facets)
     .def("MaxSlope", &Tent::MaxSlope);
 
   ExportTimeSlab(m);
 }
 
 
-PYBIND11_MODULE(_pytents, m) {
-  py::module_::import("ngsolve");
+NB_MODULE(_pytents, m) {
+  NanobindModuleInit();
+  py::module_::import_("ngsolve");
   m.attr("__name__") = "ngstents";
   m.attr("__package__") = "ngstents";
   ExportTents(m);

@@ -48,11 +48,11 @@ shared_ptr<CL> CreateConsLaw(const shared_ptr<GridFunction> & gfu,
 }
 
 
-void ExportConsLaw(py::module & m)
+void ExportConsLaw(py::module_ & m)
 {
-  py::class_<CL, shared_ptr<CL>>
+  py::class_<CL>
     (m,"ConservationLaw", "Conservation Law")
-    .def(py::init([](const shared_ptr<GridFunction> & gfu,
+    .def(py::new_([](const shared_ptr<GridFunction> & gfu,
 		     const shared_ptr<TentPitchedSlab> & tps,
   		     const string & eqn,
 		     optional<Region> outflow, optional<Region> inflow,
@@ -78,9 +78,9 @@ void ExportConsLaw(py::module & m)
                     return cl;
                   }),
          py::arg("gridfunction"), py::arg("tentslab"), py::arg("equation"),
-	 py::arg("outflow")=nullptr, py::arg("inflow")=nullptr,
-         py::arg("reflect")=nullptr, py::arg("transparent")=nullptr)
-    .def(py::init([](const shared_ptr<GridFunction> & gfu,
+	 py::arg("outflow")=py::none(), py::arg("inflow")=py::none(),
+         py::arg("reflect")=py::none(), py::arg("transparent")=py::none())
+    .def(py::new_([](const shared_ptr<GridFunction> & gfu,
      		     const shared_ptr<TentPitchedSlab> & tps,
      		     py::object Flux,
 		     py::object NumFlux,
@@ -175,38 +175,38 @@ void ExportConsLaw(py::module & m)
 	 py::arg("numflux"),
 	 py::arg("inversemap"),
 	 py::arg("compile")=false,
-	 py::arg("entropy")=nullptr,
-	 py::arg("entropyflux")=nullptr,
-         py::arg("numentropyflux")=nullptr,
-	 py::arg("visccoeff")=nullptr
+	 py::arg("entropy")=py::none(),
+	 py::arg("entropyflux")=py::none(),
+         py::arg("numentropyflux")=py::none(),
+	 py::arg("visccoeff")=py::none()
 	 )
-    .def_property_readonly("tentslab", [](shared_ptr<CL> self)
+    .def_prop_ro("tentslab", [](shared_ptr<CL> self)
                            {
   			     return self->tps;
   			   }, "returns the tent pitched time slab")
     .def("__str__",[](shared_ptr<CL> self){ return self->equation; })
-    .def_property_readonly("space", [](shared_ptr<CL> self)
+    .def_prop_ro("space", [](shared_ptr<CL> self)
   			   -> shared_ptr<FESpace>
                            {
   			     return self->fes;
   			   }, "returns finite element space")
-    .def_property_readonly("sol", [](shared_ptr<CL> self)
+    .def_prop_ro("sol", [](shared_ptr<CL> self)
   			   {
   			     return self->gfu;
   			   }, "returns grid function representing the solution")
-    .def_property_readonly("u_minus", [](shared_ptr<CL> self)
+    .def_prop_ro("u_minus", [](shared_ptr<CL> self)
                            {
   			     return self->proxy_u;
   			   }, "returns trial function u(x-s*n) for s->0^+ and the normal vector n")
-    .def_property_readonly("time", [](shared_ptr<CL> self)
+    .def_prop_ro("time", [](shared_ptr<CL> self)
 			   {
 			     return self->cftau;
 			   }, "the time coordinate of a spacetime point in an advancing front")
-    .def_property_readonly("res", [](shared_ptr<CL> self)
+    .def_prop_ro("res", [](shared_ptr<CL> self)
   			   {
   			     return self->gfres;
   			   }, "entropy residual for nonlinear hyperbolic eq")
-    .def_property_readonly("nu", [](shared_ptr<CL> self)
+    .def_prop_ro("nu", [](shared_ptr<CL> self)
   			   {
   			     return self->gfnu;
   			   }, "entropy viscosity for nonlinear hyperbolic eq")
@@ -267,7 +267,7 @@ void ExportConsLaw(py::module & m)
          {
            auto idx3d = Array<shared_ptr<Table<int>>>();
            std::vector<std::map<int, int>> vec
-             = lst.cast<std::vector<std::map<int, int>>>();
+             = py::cast<std::vector<std::map<int, int>>>(lst);
            for (auto vmp : vec) {
               TableCreator<int> create_vmap;
               for ( ; !create_vmap.Done(); create_vmap++)
@@ -292,7 +292,8 @@ void ExportConsLaw(py::module & m)
 }
 
 
-PYBIND11_MODULE(_pyconslaw, m) {
+NB_MODULE(_pyconslaw, m) {
+  NanobindModuleInit();
   m.attr("__name__") = "ngstents.conslaw";
   m.attr("__package__") = "ngstents";
   ExportConsLaw(m);
